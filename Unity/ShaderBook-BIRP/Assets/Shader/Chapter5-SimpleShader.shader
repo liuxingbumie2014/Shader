@@ -1,5 +1,3 @@
-// Upgrade NOTE: replaced 'mul(UNITY_MATRIX_MVP,*)' with 'UnityObjectToClipPos(*)'
-
 Shader "Unity Shaders Book/Chapter 5/Simple Shader"
 {
     SubShader
@@ -12,17 +10,41 @@ Shader "Unity Shaders Book/Chapter 5/Simple Shader"
             #pragma fragment frag
             #include "UnityCG.cginc"
 
-            //POSITION 让unity把模型的顶点坐标填充到输入参数v中
-            //SV_POSITION 顶点着色器的输出是裁剪空间中的顶点坐标
-            float4 vert(float4 v : POSITION) : SV_POSITION
+            struct a2v
             {
-                return UnityObjectToClipPos(v);
-            }
+                // POSITION 语义告诉 Unity,用模型空间的顶点坐标填充 vertex 变量
+                float4 vertex:POSITION;
+                // NORMAL 语义告诉 Unity,用模型空间的法线方向填充 normal 变量
+                float3 normal:NORMAL;
+                // TEXCOORDO 语义告诉 Unity,用模型的第一套纹理坐标填充 texcoord 变量
+                float4 texcoord:TEXCOORD0;
+            };
+            
+            struct v2f
+            {
+                //float 最高精度，用于世界坐标、复杂数学计算
+                float4 pos:SV_POSITION;
+                //fixed 低精度，用于颜色、简单光照结果
+                fixed3 color:COLOR0;
+            };
 
-            //SV_Target 告诉渲染器,把用户的输出颜色存储到一个渲染目标(render target)中,这里将输出到默认的帧缓存
-            fixed4 frag() : SV_Target
+            //SV_POSITION 顶点着色器的输出是裁剪空间中的顶点坐标
+            //float4 vert(float4 pos:POSITION) : SV_POSITION
+            v2f vert(a2v v)
             {
-                return fixed4(1.0, 1.0, 1.0, 1.0);
+                v2f o;
+                o.pos = UnityObjectToClipPos(v.vertex);
+                //把法线转化为rgb颜色，用于可视化法线
+                //normal范围为-1 -> 1;rgb颜色 范围为 0 -> 1
+                o.color = v.normal * 0.5 + fixed3(0.5,0.5,0.5);
+                return o;
+            }
+            
+            //SV_Target 告诉渲染器,把用户的输出颜色存储到一个渲染目标(render target)中,这里将输出到默认的帧缓存
+            fixed4 frag(v2f i) : SV_Target
+            {
+                return fixed4(i.color,1.0);
+                // return fixed4(1.0, 1.0, 1.0, 1.0);
                 // return fixed4(0, 0, 0, 0);
             }
             ENDCG
