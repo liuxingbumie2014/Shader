@@ -1,5 +1,10 @@
 Shader "Unity Shaders Book/Chapter 5/Simple Shader"
 {
+    Properties
+    {
+        _Color ("Color Tint",Color) = (1.0,1.0,1.0,1.0)
+    }
+    
     SubShader
     {
         Pass
@@ -8,7 +13,11 @@ Shader "Unity Shaders Book/Chapter 5/Simple Shader"
             //#pragma 指定顶点、片元着色器 入口函数
             #pragma vertex vert
             #pragma fragment frag
+            //包含了最常使用的帮助函数、宏和结构体等
             #include "UnityCG.cginc"
+            
+            // 在CG 代码中,我们需要定义一个与属性名称和类型都匹配的变量
+            fixed4 _Color;
 
             struct a2v
             {
@@ -23,6 +32,7 @@ Shader "Unity Shaders Book/Chapter 5/Simple Shader"
             struct v2f
             {
                 //float 最高精度，用于世界坐标、复杂数学计算
+                //SV_POSITION 语义告诉Unity，为裁剪空间中的顶点坐标
                 float4 pos:SV_POSITION;
                 //fixed 低精度，用于颜色、简单光照结果
                 fixed3 color:COLOR0;
@@ -43,7 +53,7 @@ Shader "Unity Shaders Book/Chapter 5/Simple Shader"
             //SV_Target 告诉渲染器,把用户的输出颜色存储到一个渲染目标(render target)中,这里将输出到默认的帧缓存
             fixed4 frag(v2f i) : SV_Target
             {
-                return fixed4(i.color,1.0);
+                return fixed4(i.color * _Color.rgb,1.0);
                 // return fixed4(1.0, 1.0, 1.0, 1.0);
                 // return fixed4(0, 0, 0, 0);
             }
