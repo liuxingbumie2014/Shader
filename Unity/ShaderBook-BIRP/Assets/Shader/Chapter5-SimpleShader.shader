@@ -32,7 +32,7 @@ Shader "Unity Shaders Book/Chapter 5/Simple Shader"
             struct v2f
             {
                 //float 最高精度，用于世界坐标、复杂数学计算
-                //SV_POSITION 语义告诉Unity，为裁剪空间中的顶点坐标
+                //SV_POSITION 语义 描述顶点着色器输出的顶点位置
                 float4 pos:SV_POSITION;
                 //fixed 低精度，用于颜色、简单光照结果
                 fixed3 color:COLOR0;
@@ -50,7 +50,7 @@ Shader "Unity Shaders Book/Chapter 5/Simple Shader"
                 return o;
             }
             
-            //SV_Target 告诉渲染器,把用户的输出颜色存储到一个渲染目标(render target)中,这里将输出到默认的帧缓存
+            //SV_Target 描述片元着色器的输出颜色。
             fixed4 frag(v2f i) : SV_Target
             {
                 return fixed4(i.color * _Color.rgb,1.0);
