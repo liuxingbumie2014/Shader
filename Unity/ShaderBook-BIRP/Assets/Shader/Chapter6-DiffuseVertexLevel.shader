@@ -1,5 +1,5 @@
-//漫反射
-Shader "Unity Shaders Book/Chapter 6/Diffuse Vertex-Level"
+//逐顶点漫反射
+Shader "Unity Shaders Book/Chapter 6/DiffuseVertexLevel"
 {
     Properties
     {
@@ -58,7 +58,6 @@ Shader "Unity Shaders Book/Chapter 6/Diffuse Vertex-Level"
                 //normal = mul((unity_WorldToObject)T，v.normal）= mul(v.normal,unity_WorldToObject)
                 // float3 normal = mul(v.normal,mat);
                 // fixed3 worldNormal = normalize(normal);
-                
                 fixed3 worldNormal = UnityObjectToWorldNormal(v.normal);
                 
                 // 假设场景只有一个光源，且该光源类型为平行光
